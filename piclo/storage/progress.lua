@@ -28,10 +28,10 @@ Progress.SCHEMA = 1
 Progress.FILE = "piclo.lua"
 
 Progress.DEFAULTS = {
-    mistakes = "off", -- "off" | "request" | "instant"
+    mistakes = "request", -- "off" | "request" | "instant"
     highlight_done = true,
     hold_action = "opposite", -- hold uses the other tool, or "cross" always
-    show_timer = false,
+    show_timer = true,
     deghost_every = 20, -- edits; 0 = never
     rail_side = "right", -- landscape toolbar: "right" | "left"
 }
@@ -77,9 +77,19 @@ function Progress:load()
         if type(id) ~= "string" or type(rec) ~= "table" then
             logger.warn("piclo: dropping corrupt progress for", tostring(id))
             self.puzzles[id] = nil
+        elseif rec.best ~= nil and type(rec.best) ~= "number" then
+            logger.warn("piclo: dropping corrupt best time for", id)
+            rec.best = nil
         end
     end
     self.settings = tableOr(store:readSetting("settings"), "settings")
+    for key, default in pairs(Progress.DEFAULTS) do
+        local v = self.settings[key]
+        if v ~= nil and type(v) ~= type(default) then
+            logger.warn("piclo: ignoring corrupt setting", key)
+            self.settings[key] = nil
+        end
+    end
     local last = store:readSetting("last_puzzle")
     self.last_puzzle = type(last) == "string" and last or nil
     self.seen_help = store:readSetting("seen_help") == true

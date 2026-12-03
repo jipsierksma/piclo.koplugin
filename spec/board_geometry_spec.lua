@@ -91,6 +91,15 @@ describe("lines and cells", function()
         assert.is_false(Geometry.blockLine(15, 15))
     end)
 
+    it("can leave the block lines out", function()
+        local plain = fit(13, 16, 600, 800, { blocks = false })
+        assert.is_false(plain.blocks)
+        for k = 1, 12 do assert.are.equal(1, plain:colLineWeight(k)) end
+        for k = 1, 15 do assert.are.equal(1, plain:rowLineWeight(k)) end
+        assert.are.equal(4, plain:colLineWeight(0))
+        assert.is_true(fit(13, 16, 600, 800).blocks)
+    end)
+
     it("keeps cell insides between their lines", function()
         for c = 1, 10 do
             local x, _, w = g:cellInner(1, c)

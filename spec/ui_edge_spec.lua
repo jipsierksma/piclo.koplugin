@@ -209,7 +209,7 @@ describe("other screen sizes", function()
             tapRect(H.host.screen.primary.rect)
             assert.are.equal("pack", top())
             clean()
-            H.app.stack = { { name = "home" } }
+            H.app.nav:reset({ { name = "home" } })
             H.app:render()
             local home = H.host.screen
             local last = home.rows[#home.rows].rect

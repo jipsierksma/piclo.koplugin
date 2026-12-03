@@ -31,7 +31,7 @@ Game.TOOL_CROSS = Board.TOOL_CROSS
 --[[
 opts: puzzle (required), cells (saved board, optional), elapsed (seconds
 already played), solved (bool), clock (function returning seconds),
-mistakes (mode, default "off").
+mistakes (mode, default "off"), practice (bool: a practice board, never saved).
 ]]
 function Game.new(opts)
     local p = opts.puzzle
@@ -45,6 +45,7 @@ function Game.new(opts)
         running_since = nil,
         solved = opts.solved or false,
         mistakes = opts.mistakes or "off",
+        practice = opts.practice,
         marks = {},
         focus = nil,
         row_done = {},

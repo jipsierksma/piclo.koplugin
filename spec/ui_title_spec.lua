@@ -32,7 +32,7 @@ describe("title screen", function()
         assert.are.equal("4 pictures to discover", home.card_sub.widget.text)
         assert.is_not_nil(home.thumb)
         assert.is_nil(home.header)
-        assert.are.equal("0 of 23 solved", home.packs_row.aside.widget.text)
+        assert.are.equal("0 of 71 solved", home.packs_row.aside.widget.text)
         assert.are.equal(4, #home.rows)
         assert.is_false(home.close_row.chevron)
         shot("home_start")
@@ -87,7 +87,7 @@ describe("title screen", function()
         tapRect(home.packs_row.rect)
         assert.are.equal("packs", top())
         for __, row in ipairs(host.screen.rows) do assert.is_true(row.done) end
-        assert.are.equal("23 of 23 solved", host.screen.summary.widget.text)
+        assert.are.equal("71 of 71 solved", host.screen.summary.widget.text)
         shot("packs_complete")
         clean()
     end)
@@ -120,6 +120,65 @@ describe("title screen", function()
         end)
     end
 
+    -- As fb:scaleBySize in KOReader's framebuffer with a DPI override.
+    local function withDpi(dpi, fn)
+        local Screen = require("device").screen
+        local original = Screen.scaleBySize
+        Screen.scaleBySize = function(self, px)
+            return math.ceil(px * (math.min(self.w, self.h) / 600 + dpi / 160) / 2)
+        end
+        local ok, err = pcall(fn)
+        Screen.scaleBySize = original
+        Theme.update()
+        if not ok then error(err, 0) end
+    end
+
+    it("gives up the logo, not the menu, when a large DPI leaves too little height", function()
+        withDpi(400, function()
+            launch(600, 800)
+            app:back()
+            local home = host.screen
+            assert.is_nil(home.logo)
+            assert.is_not_nil(home.thumb)
+            assert.are.equal(4, #home.rows)
+            assert.is_true(home.primary.rect.w > 0)
+            clean()
+            tapRect(home.close_row.rect)
+            assert.are.equal(0, #UIManager.stack)
+        end)
+    end)
+
+    it("still has its menu when even the card doesn't fit", function()
+        withDpi(1200, function()
+            launch(1264, 1680)
+            app:back()
+            local home = host.screen
+            assert.is_nil(home.thumb)
+            assert.are.equal(4, #home.rows)
+            H.settle()
+            tapRect(home.close_row.rect)
+            assert.are.equal(0, #UIManager.stack)
+        end)
+    end)
+
+    it("keeps the menu and the card without a logo, both ways round", function()
+        local Icons = require("piclo/ui/icons")
+        local aspect = Icons.aspect
+        Icons.aspect = function() return nil end
+        local ok, err = pcall(function()
+            for __, size in ipairs({ { 758, 1024 }, { 1024, 758 } }) do
+                launch(size[1], size[2])
+                app:back()
+                assert.is_nil(host.screen.logo)
+                assert.is_not_nil(host.screen.thumb)
+                assert.are.equal(4, #host.screen.rows)
+                clean()
+            end
+        end)
+        Icons.aspect = aspect
+        if not ok then error(err, 0) end
+    end)
+
     it("shows the version in the settings header", function()
         launch()
         app:back()
@@ -147,6 +206,10 @@ describe("title screen", function()
         app:back()
         local catalog = app:catalog()
         local packs = catalog.packs
+        -- Solved, so every pack on every page opens.
+        for _, pack in ipairs(packs) do
+            for _, p in ipairs(pack.puzzles) do app:progress():markSolved(p.id, 10) end
+        end
         for k = 1, 9 do
             local copy = {}
             for key, v in pairs(packs[1]) do copy[key] = v end

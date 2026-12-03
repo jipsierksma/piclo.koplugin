@@ -97,7 +97,7 @@ describe("shipped packs", function()
     it("load without problems", function()
         local catalog = Catalog.load("piclo/data/packs")
         assert.are.same({}, catalog.problems)
-        assert.are.equal(3, #catalog.packs)
+        assert.are.equal(9, #catalog.packs)
     end)
 
     -- The reveal centers its text on the grid, so a drawing must sit in the

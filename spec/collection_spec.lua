@@ -10,7 +10,8 @@ local function store()
     return s
 end
 
--- The shipped packs: starter (4), then house after 3 in starter, then woods.
+-- The shipped packs: starter (4), then house after 3 in starter, woods after 8 in house,
+-- sea after 6 in woods, and each later pack after 6 in the one before.
 local catalog = Catalog.load("piclo/data/packs")
 
 local function fresh()
@@ -105,7 +106,7 @@ describe("play", function()
         local col, progress = fresh()
         local solved, total = col:totals()
         assert.are.equal(0, solved)
-        assert.are.equal(23, total)
+        assert.are.equal(71, total)
         solve(progress, "starter", 3)
         assert.are.equal(3, (col:totals()))
     end)

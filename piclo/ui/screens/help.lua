@@ -8,20 +8,18 @@ button to move on. "Try a practice puzzle" opens a guided practice board
 ]]
 
 local TextBoxWidget = require("ui/widget/textboxwidget")
-local T = require("ffi/util").template
-local UIManager = require("ui/uimanager")
 local _ = require("gettext")
 local C_ = require("piclo/l10n").pgettext
 local Cell = require("piclo/model/cell")
 local Glyphs = require("piclo/ui/glyphs")
 local HeaderBar = require("piclo/ui/components/header_bar")
 local Icons = require("piclo/ui/icons")
-local Label = require("piclo/ui/components/label")
+local Paged = require("piclo/ui/screens/paged")
 local Refresh = require("piclo/ui/refresh")
 local TextButton = require("piclo/ui/components/text_button")
 local Theme = require("piclo/ui/theme")
 
-local HelpScreen = {}
+local HelpScreen = setmetatable({}, { __index = Paged })
 HelpScreen.__index = HelpScreen
 
 -- The example row: clue "3 1" over seven cells.
@@ -40,7 +38,7 @@ local function content()
         -- Where the second page starts when it all doesn't fit on one.
         { kind = "break" },
         { kind = "heading", text = _("Getting stuck") },
-        { kind = "para", text = _("The bulb in the toolbar fills in the next line that can be worked out and highlights its numbers. Undo takes the step back. In Settings you can also have mistakes checked, on request (with the magnifier) or as you play.") },
+        { kind = "para", text = _("The bulb in the toolbar fills in the next line that can be worked out and highlights its numbers. Undo takes the step back. The magnifier marks squares that are wrong. In Settings you can have mistakes checked as you play instead, or not at all.") },
         { kind = "icons", items = { { "hint", _("Hint") }, { "undo", _("Undo") }, { "inspect", _("Check") } } },
         { kind = "heading", text = _("Finishing") },
         { kind = "para", text = _("A number turns gray once its run is complete. Gray means the count fits, not that the run is in the right place. When every filled square is right, the picture appears and joins your collection. Solving puzzles in a pack unlocks the next one.") },
@@ -50,7 +48,7 @@ end
 --- opts: app, first_run (bool)
 function HelpScreen.new(opts)
     local app = opts.app
-    local self = setmetatable({ app = app, page = 1, widgets = {} }, HelpScreen)
+    local self = setmetatable({ app = app, page = 1, widgets = {}, labels = {} }, HelpScreen)
     local back = function() app:back() end
     self.header = HeaderBar.new{ title = _("How to play"), on_back = (not opts.first_run) and back or nil }
     if #app:lessons() > 0 then
@@ -68,7 +66,12 @@ function HelpScreen.new(opts)
     return self
 end
 
+function HelpScreen:pageCount()
+    return #self.pages
+end
+
 function HelpScreen:freeWidgets()
+    self:freeLabels()
     for __, w in ipairs(self.widgets) do w:free() end
     self.widgets = {}
     if self.glyphs then
@@ -86,8 +89,7 @@ end
 -- Builds one block: { h = height, paint = function(bb, x, y) }.
 function HelpScreen:block(item, width)
     if item.kind == "heading" then
-        local l = Label.new{ text = item.text, role = "title", size = "body", max_width = width }
-        self.widgets[#self.widgets + 1] = l
+        local l = self:label{ text = item.text, role = "title", size = "body", max_width = width }
         return { h = l.h, gap = Theme.space.xl, paint = function(bb, x, y) l:paint(bb, x, y) end }
     elseif item.kind == "icons" then
         return self:iconsBlock(item.items, width)
@@ -104,8 +106,7 @@ function HelpScreen:iconsBlock(items, width)
     local size, gap = Theme.icon, Theme.space.s
     local entries = {}
     for __, it in ipairs(items) do
-        local l = Label.new{ text = it[2], max_width = width }
-        self.widgets[#self.widgets + 1] = l
+        local l = self:label{ text = it[2], max_width = width }
         entries[#entries + 1] = { icon = it[1], label = l }
     end
     local h = math.max(size, entries[1].label.h)
@@ -122,8 +123,7 @@ end
 function HelpScreen:exampleBlock()
     local cell = Theme.min_cell + Theme.space.s
     local n = #EXAMPLE
-    local clue = Label.new{ text = EXAMPLE_CLUE, role = "numeric" }
-    self.widgets[#self.widgets + 1] = clue
+    local clue = self:label{ text = EXAMPLE_CLUE, role = "numeric" }
     local reg, hair = Theme.line.regular, Theme.line.hair
     self.glyphs = Glyphs.new(cell - hair - reg, cell - 2 * reg)
     local function paint(bb, x, y)
@@ -170,13 +170,7 @@ function HelpScreen:layout(dimen)
         self:paginate(items, blocks, top, bottom, true)
     end
     self.page = math.max(1, math.min(self.page, #self.pages))
-    self.pager = nil
-    if #self.pages > 1 then
-        self.pager = Label.new{ text = T(_("%1 / %2"), self.page, #self.pages), size = "caption",
-            color = Theme.SECONDARY }
-        self.widgets[#self.widgets + 1] = self.pager
-        self.pager_rect = { x = 0, y = bottom, w = W, h = Theme.touch }
-    end
+    self:layoutPager(W, bottom)
 end
 
 --[[
@@ -245,16 +239,8 @@ end
 function HelpScreen:paint(bb)
     self.header:paint(bb)
     for __, e in ipairs(self.pages[self.page]) do e.block.paint(bb, self.x, e.y) end
-    if self.pager then self.pager:paintIn(bb, self.pager_rect, "center") end
+    self:paintPager(bb)
     for __, b in ipairs(self.buttons) do b:paint(bb) end
-end
-
-function HelpScreen:changePage(delta)
-    local page = self.page + delta
-    if page < 1 or page > #self.pages then return end
-    self.page = page
-    self:layout(self.dimen)
-    UIManager:setDirty(self.window, "ui")
 end
 
 function HelpScreen:onTap(ges)
@@ -270,18 +256,6 @@ function HelpScreen:onTap(ges)
     if #self.pages > 1 and ges.pos.y > Theme.header_h then
         self:changePage(ges.pos.x > self.dimen.w / 2 and 1 or -1)
     end
-end
-
-function HelpScreen:onSwipe(ges)
-    if ges.direction == "west" then
-        self:changePage(1)
-    elseif ges.direction == "east" then
-        self:changePage(-1)
-    end
-end
-
-function HelpScreen:onPageKey(forward)
-    self:changePage(forward and 1 or -1)
 end
 
 return HelpScreen

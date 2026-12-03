@@ -67,7 +67,7 @@ function H.launch(w, h, keep_disk)
     return H.host, H.app
 end
 
-function H.top() return H.app.stack[#H.app.stack].name end
+function H.top() return H.app.nav:top().name end
 
 --- Launches past the first-run help and opens a puzzle directly.
 function H.play(pack_index, puzzle_index, w, h)

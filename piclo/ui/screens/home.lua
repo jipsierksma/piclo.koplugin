@@ -20,18 +20,19 @@ menu on the right.
 local IconWidget = require("ui/widget/iconwidget")
 local T = require("ffi/util").template
 local _ = require("gettext")
+local Base = require("piclo/ui/screens/base")
 local Format = require("piclo/util/format")
 local N_ = _.ngettext
 local C_ = require("piclo/l10n").pgettext
 local Icons = require("piclo/ui/icons")
-local Label = require("piclo/ui/components/label")
 local ListRow = require("piclo/ui/components/list_row")
 local Picture = require("piclo/ui/picture")
+local Rect = require("piclo/ui/rect")
 local Refresh = require("piclo/ui/refresh")
 local TextButton = require("piclo/ui/components/text_button")
 local Theme = require("piclo/ui/theme")
 
-local HomeScreen = {}
+local HomeScreen = setmetatable({}, { __index = Base })
 HomeScreen.__index = HomeScreen
 
 -- Logo height as a share of the screen height (landscape a bit more, as
@@ -47,8 +48,9 @@ function HomeScreen.new(opts)
     local spot = self.spot
     local pill = { start = _("Start"), continue = C_("Piclo", "Continue"), play = _("Play") }
     if pill[spot.kind] then
-        self.primary = TextButton.new{ text = pill[spot.kind], primary = true,
-            on_tap = function() app:openPuzzle(spot.puzzle) end }
+        self.primary = TextButton.new{ text = pill[spot.kind], primary = true, on_tap = function()
+            if spot.kind == "continue" then app:continuePuzzle(spot.puzzle) else app:openPuzzle(spot.puzzle) end
+        end }
     end
     self.menu = {
         { key = "packs_row", title = _("Packs"), on_tap = function() app:showPacks() end },
@@ -65,8 +67,7 @@ function HomeScreen:freeLayout()
         self.logo.widget:free()
         self.logo = nil
     end
-    Label.freeAll(self.labels)
-    self.labels = {}
+    self:freeLabels()
     for __, row in ipairs(self.rows) do row:free() end
     self.rows = {}
 end
@@ -76,23 +77,24 @@ function HomeScreen:free()
     if self.primary then self.primary:free() end
 end
 
-function HomeScreen:label(opts)
-    local l = Label.new(opts)
-    self.labels[#self.labels + 1] = l
-    return l
-end
-
 local function sizeText(puzzle)
     return T(_("%1×%2"), puzzle.w, puzzle.h)
-end
-
-local function inside(rect, x, y)
-    return x >= rect.x and x < rect.x + rect.w and y >= rect.y and y < rect.y + rect.h
 end
 
 -- Height of a menu row: one line of body text with room to tap.
 local function rowHeight()
     return Theme.touch + Theme.space.m
+end
+
+-- The blocks that exist, in order: a missing logo or card must not end the
+-- list, as it would in a table constructor walked with ipairs.
+local function present(...)
+    local blocks = {}
+    for k = 1, select("#", ...) do
+        local b = select(k, ...)
+        if b then blocks[#blocks + 1] = b end
+    end
+    return blocks
 end
 
 --[[
@@ -212,9 +214,7 @@ function HomeScreen:layoutPortrait(W, H)
         menu, logo = self:menuBlock(0, W), nil
         hero = self:heroBlock(0, W, H - menu.h - 3 * min_gap)
     end
-    local blocks = {}
-    for __, b in ipairs({ logo, hero, menu }) do blocks[#blocks + 1] = b end
-    spread(blocks, 0, H)
+    spread(present(logo, hero, menu), 0, H)
 end
 
 function HomeScreen:layoutLandscape(W, H)
@@ -222,10 +222,8 @@ function HomeScreen:layoutLandscape(W, H)
     local min_gap = Theme.space.xl
     local logo = self:logoBlock(0, half, math.floor(H * LOGO_SHARE_LANDSCAPE))
     local hero = self:heroBlock(0, half, H - (logo and logo.h or 0) - 3 * min_gap)
-    local left = {}
-    for __, b in ipairs({ logo, hero }) do left[#left + 1] = b end
     -- Logo and card stay together, centered like the menu beside them.
-    spread(left, 0, H, Theme.space.xxl)
+    spread(present(logo, hero), 0, H, Theme.space.xxl)
     spread({ self:menuBlock(half, W - half) }, 0, H)
 end
 
@@ -263,8 +261,9 @@ function HomeScreen:paint(bb)
         local ct = self.card_text
         self.card_title:paint(bb, ct.x, ct.y)
         self.card_sub:paint(bb, ct.x, ct.y + self.card_title.h)
+        -- The pill belongs to the card: with no room for the card it has no place.
+        if self.primary then self.primary:paint(bb) end
     end
-    if self.primary then self.primary:paint(bb) end
     -- A hairline above the menu too, so every row sits between two lines.
     local first = self.rows[1]
     if first then
@@ -277,7 +276,7 @@ end
 function HomeScreen:onTap(ges)
     local x, y = ges.pos.x, ges.pos.y
     local p = self.primary
-    if p and (p:contains(x, y) or (self.thumb and inside(self.thumb, x, y))) then
+    if p and (p:contains(x, y) or (self.thumb and Rect.contains(self.thumb, x, y))) then
         Refresh.press(self.window, p.rect, function(bb) p:paint(bb, true) end)
         return p.on_tap()
     end

@@ -14,9 +14,11 @@ Piclo is made for e-ink. Every screen is grayscale, nothing animates, and only
 the squares you touch are redrawn. You can play a few lines while waiting
 for the kettle and pick up where you left off, even after a restart.
 
-- **23 puzzles in three packs.** First Steps (6×6 to 8×8) tells a small story,
-  Around the House (10×10) has everyday objects, and In the Woods (15×15)
-  is the hardest. Each pack unlocks the next.
+- **71 puzzles in nine packs.** First Steps (6×6 to 8×8) tells a small story,
+  Around the House (10×10) has everyday objects, and In the Woods and By the
+  Sea (15×15) step up the challenge. On the Farm and Winter Wonderland (10×10)
+  are a breather, On the Go is a wide 15×10, and Once Upon a Time and Around
+  the World (15×15) finish the collection. Each pack unlocks the next.
 - **Every puzzle has one answer** that you can work out line by line, so you
   never have to guess.
 - **The reveal.** When the last square is right, a shaded picture appears on
@@ -59,6 +61,10 @@ To open it in one go, bind it to a gesture: in the top menu go to Settings
 (the gear icon) → Taps and gestures → Gesture manager, pick a gesture, then
 General → Piclo puzzles. Home-screen plugins that launch actions can open it
 the same way.
+
+With [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin),
+Piclo also appears among its quick actions, with its own icon, so you can put
+it on the home screen or in the bottom bar.
 
 ## Adding puzzles
 
@@ -105,8 +111,6 @@ Piclo is plain Lua for KOReader's LuaJIT, with no dependencies.
 | `make lint` | luacheck |
 | `make pot` | Collects strings into `l10n/piclo.pot` and updates each language |
 | `make dist` | Tests, validates and builds `piclo.koplugin.zip` |
-
-`docs/MANUAL_TEST.md` is the checklist for a release on a real device.
 
 Translations are standard `.po` files in `l10n/<language>/piclo.po`. To add
 a language, copy `l10n/piclo.pot` to `l10n/<code>/piclo.po` (e.g. `es`) and

@@ -3,4 +3,10 @@ return {
     "starter",
     "house",
     "woods",
+    "sea",
+    "farm",
+    "winter",
+    "go",
+    "tales",
+    "world",
 }

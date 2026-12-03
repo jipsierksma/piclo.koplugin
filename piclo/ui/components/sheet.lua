@@ -10,6 +10,7 @@ and closes it, and sends it taps; it never paints outside its own rect.
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local _ = require("gettext")
 local Label = require("piclo/ui/components/label")
+local Rect = require("piclo/ui/rect")
 local Refresh = require("piclo/ui/refresh")
 local TextButton = require("piclo/ui/components/text_button")
 local Theme = require("piclo/ui/theme")
@@ -145,18 +146,14 @@ function Sheet:paint(bb)
     end
 end
 
-local function inside(rect, x, y)
-    return x >= rect.x and x < rect.x + rect.w and y >= rect.y and y < rect.y + rect.h
-end
-
 --- Handles a tap inside the sheet; a tap outside closes it.
 function Sheet:onTap(ges)
     local x, y = ges.pos.x, ges.pos.y
-    if not inside(self.rect, x, y) then return self.window:closeSheet() end
+    if not Rect.contains(self.rect, x, y) then return self.window:closeSheet() end
     if self.kind == "menu" then
         for __, row in ipairs(self.rows) do
             local rr = row.rect
-            if inside(rr, x, y) then
+            if Rect.contains(rr, x, y) then
                 Refresh.press(self.window, rr, function(bb) bb:invertRect(rr.x, rr.y, rr.w, rr.h) end)
                 return row.item.on_tap(self)
             end

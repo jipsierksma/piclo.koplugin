@@ -7,16 +7,15 @@ Pages with swipes and the page-turn keys when the rows don't fit one screen.
 ]]
 
 local T = require("ffi/util").template
-local UIManager = require("ui/uimanager")
 local _ = require("gettext")
 local N_ = _.ngettext
 local HeaderBar = require("piclo/ui/components/header_bar")
-local Label = require("piclo/ui/components/label")
 local ListRow = require("piclo/ui/components/list_row")
+local Paged = require("piclo/ui/screens/paged")
 local Refresh = require("piclo/ui/refresh")
 local Theme = require("piclo/ui/theme")
 
-local PacksScreen = {}
+local PacksScreen = setmetatable({ remembers_page = true }, { __index = Paged })
 PacksScreen.__index = PacksScreen
 
 local function sizeText(puzzle)
@@ -42,9 +41,12 @@ function PacksScreen.new(opts)
     return self
 end
 
+function PacksScreen:pageCount()
+    return self.pages
+end
+
 function PacksScreen:freeRows()
-    Label.freeAll(self.labels)
-    self.labels = {}
+    self:freeLabels()
     for __, row in ipairs(self.rows or {}) do row:free() end
     self.rows = {}
 end
@@ -52,12 +54,6 @@ end
 function PacksScreen:free()
     self.header:freeText()
     self:freeRows()
-end
-
-function PacksScreen:label(opts)
-    local l = Label.new(opts)
-    self.labels[#self.labels + 1] = l
-    return l
 end
 
 function PacksScreen:row(pack, y, W)
@@ -110,28 +106,14 @@ function PacksScreen:layout(dimen)
     for k = first, math.min(#packs, first + per_page - 1) do
         self.rows[#self.rows + 1] = self:row(packs[k], top + (k - first) * Theme.row_h, W)
     end
-    self.pager = nil
-    if self.pages > 1 then
-        self.pager = self:label{ text = T(_("%1 / %2"), self.page, self.pages), size = "caption",
-            color = Theme.SECONDARY }
-        self.pager_rect = { x = 0, y = H - Theme.touch - Theme.space.s, w = W, h = Theme.touch }
-    end
+    self:layoutPager(W, H - Theme.touch - Theme.space.s)
 end
 
 function PacksScreen:paint(bb)
     self.header:paint(bb)
     self.summary:paint(bb, Theme.space.xl, self.summary_y)
     for __, row in ipairs(self.rows) do row:paint(bb) end
-    if self.pager then self.pager:paintIn(bb, self.pager_rect, "center") end
-end
-
-function PacksScreen:changePage(delta)
-    local page = self.page + delta
-    if page < 1 or page > self.pages then return end
-    self.page = page
-    self.app:rememberPage(page)
-    self:layout(self.dimen)
-    UIManager:setDirty(self.window, "ui")
+    self:paintPager(bb)
 end
 
 function PacksScreen:onTap(ges)
@@ -148,18 +130,6 @@ function PacksScreen:onTap(ges)
             return self.app:showPack(row.pack.id)
         end
     end
-end
-
-function PacksScreen:onSwipe(ges)
-    if ges.direction == "west" then
-        self:changePage(1)
-    elseif ges.direction == "east" then
-        self:changePage(-1)
-    end
-end
-
-function PacksScreen:onPageKey(forward)
-    self:changePage(forward and 1 or -1)
 end
 
 return PacksScreen

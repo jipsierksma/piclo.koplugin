@@ -75,10 +75,10 @@ describe("launching", function()
         assert.is_not_nil(host.screen.logo)
         openPacks()
         local rows = host.screen.rows
-        assert.are.equal(3, #rows)
+        assert.are.equal(7, #rows)
         assert.is_true(rows[1].info.unlocked)
         assert.is_false(rows[2].info.unlocked)
-        assert.are.equal("0 of 23 solved", host.screen.summary.widget.text)
+        assert.are.equal("0 of 71 solved", host.screen.summary.widget.text)
         shot("packs")
         clean()
         tapRect(rows[2].rect)
@@ -190,13 +190,15 @@ describe("collection", function()
     it("debounces saves during play and flushes on suspend", function()
         local _, screen = play(1, 1)
         local before = LuaSettings.files["/settings/piclo.lua"]
+        -- The header timer has its own task.
+        local tasks = #UIManager.tasks
         tapCell(screen, 1, 1)
         assert.are.equal(before, LuaSettings.files["/settings/piclo.lua"])
-        assert.are.equal(1, #UIManager.tasks)
+        assert.are.equal(tasks + 1, #UIManager.tasks)
         host:handleEvent(Event:new("Suspend"))
         local saved = LuaSettings.files["/settings/piclo.lua"]
         assert.is_not_nil(saved.puzzles[app.game.puzzle.id].state)
-        assert.are.equal(0, #UIManager.tasks)
+        assert.are.equal(tasks, #UIManager.tasks)
     end)
 end)
 
@@ -488,7 +490,7 @@ describe("reveal placement", function()
             local function overlap(a, b)
                 return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
             end
-            for pi, pack in ipairs({ 1, 2, 3 }) do
+            for pack = 1, #app:catalog().packs do
                 for k = 1, #app:catalog().packs[pack].puzzles, 3 do
                     launch(size[1], size[2])
                     if top() == "help" then app:back() end
@@ -500,12 +502,23 @@ describe("reveal placement", function()
                     for _, e in ipairs(rv.text_pos) do if e.item == t then pos = e end end
                     assert.truthy(pos, p.id .. " title placed")
                     assert.is_true(pos.y + t.h + rv.summary.h <= box.y, p.id .. " title above the picture")
+                    -- A wide grid has its text around it, centered on the screen as in portrait.
+                    local wide = p.w > p.h
                     local center = pos.x + t.w / 2
-                    local centered = math.abs(center - (box.x + box.w / 2)) <= 1
+                    local middle = wide and size[1] / 2 or box.x + box.w / 2
+                    local centered = math.abs(center - middle) <= 1
                         or pos.x == Theme.space.xl or pos.x + t.w == size[1] - Theme.space.xl
                     assert.is_true(centered, p.id .. " centered on it")
+                    local m = Theme.space.xl
                     for _, b in ipairs(rv.buttons) do
-                        assert.is_false(overlap(b.rect, box), p.id .. " button clear of the picture")
+                        local r = b.rect
+                        assert.is_false(overlap(r, box), p.id .. " button clear of the picture")
+                        -- a pill keeps the usual margin from the screen edge and the picture
+                        if b.primary then
+                            assert.is_true(r.x >= m and r.x + r.w <= size[1] - m, p.id .. " pill off the edge")
+                            assert.is_true(r.x >= box.x + box.w + m or r.x + r.w <= box.x - m
+                                or (wide and r.y >= box.y + box.h), p.id .. " pill apart")
+                        end
                     end
                     clean()
                 end

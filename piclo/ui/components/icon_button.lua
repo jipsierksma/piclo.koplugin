@@ -6,6 +6,7 @@ and white, for the fast refresh).
 ]]
 
 local Icons = require("piclo/ui/icons")
+local Rect = require("piclo/ui/rect")
 local Theme = require("piclo/ui/theme")
 
 local IconButton = {}
@@ -32,8 +33,7 @@ function IconButton:setEnabled(enabled)
 end
 
 function IconButton:contains(x, y)
-    local r = self.rect
-    return x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h
+    return Rect.contains(self.rect, x, y)
 end
 
 function IconButton:paint(bb, pressed)

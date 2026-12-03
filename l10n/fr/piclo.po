@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Piclo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 23:25+0100\n"
+"POT-Creation-Date: 2026-10-30 13:54+0100\n"
 "PO-Revision-Date: 2026-10-28 23:00+0100\n"
 "Last-Translator: Jip Sierksma\n"
 "Language-Team: none\n"
@@ -16,26 +16,26 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: main.lua:32 main.lua:47
+#: main.lua:34 main.lua:50
 msgid "Piclo puzzles"
 msgstr "Logimages Piclo"
 
-#: piclo/app/routes.lua:71 piclo/ui/screens/home.lua:128
-msgid "%1 · %2"
-msgstr "%1 · %2"
-
-#: piclo/app/routes.lua:90
+#: piclo/app/routes.lua:36
 msgid "Practice %1 of %2"
 msgstr "Exercice %1 sur %2"
 
-#: piclo/app/routes.lua:96
+#: piclo/app/routes.lua:42 piclo/ui/screens/reveal.lua:68
 msgctxt "Piclo"
 msgid "Done"
 msgstr "Terminé"
 
-#: piclo/app/routes.lua:96
+#: piclo/app/routes.lua:42
 msgid "Next practice"
 msgstr "Exercice suivant"
+
+#: piclo/app/routes.lua:57 piclo/ui/screens/home.lua:130
+msgid "%1 · %2"
+msgstr "%1 · %2"
 
 #: piclo/coach.lua:131
 msgid ""
@@ -43,6 +43,78 @@ msgid ""
 msgstr ""
 "La case signalée ne correspond pas aux nombres. Touchez-la pour la modifier, "
 "ou utilisez Annuler."
+
+#: piclo/data/packs/farm.lua:4
+msgid "On the Farm"
+msgstr "À la ferme"
+
+#: piclo/data/packs/farm.lua:11
+msgid "Sheep"
+msgstr "Mouton"
+
+#: piclo/data/packs/farm.lua:27
+msgid "Barn"
+msgstr "Grange"
+
+#: piclo/data/packs/farm.lua:43
+msgid "Tractor"
+msgstr "Tracteur"
+
+#: piclo/data/packs/farm.lua:59
+msgid "Scarecrow"
+msgstr "Épouvantail"
+
+#: piclo/data/packs/farm.lua:75
+msgid "Pig"
+msgstr "Cochon"
+
+#: piclo/data/packs/farm.lua:91
+msgid "Pumpkin"
+msgstr "Citrouille"
+
+#: piclo/data/packs/farm.lua:107
+msgid "Rooster"
+msgstr "Coq"
+
+#: piclo/data/packs/farm.lua:123
+msgid "Cow"
+msgstr "Vache"
+
+#: piclo/data/packs/go.lua:4
+msgid "On the Go"
+msgstr "En route"
+
+#: piclo/data/packs/go.lua:11
+msgid "High-speed train"
+msgstr "Train à grande vitesse"
+
+#: piclo/data/packs/go.lua:27
+msgid "Tram"
+msgstr "Tramway"
+
+#: piclo/data/packs/go.lua:43
+msgid "Airplane"
+msgstr "Avion"
+
+#: piclo/data/packs/go.lua:59
+msgid "Control tower"
+msgstr "Tour de contrôle"
+
+#: piclo/data/packs/go.lua:75
+msgid "Suitcase"
+msgstr "Valise"
+
+#: piclo/data/packs/go.lua:91
+msgid "Steam train"
+msgstr "Train à vapeur"
+
+#: piclo/data/packs/go.lua:107
+msgid "Luggage trolley"
+msgstr "Chariot à bagages"
+
+#: piclo/data/packs/go.lua:123
+msgid "Helicopter"
+msgstr "Hélicoptère"
 
 #: piclo/data/packs/house.lua:4
 msgid "Around the House"
@@ -92,6 +164,42 @@ msgstr "Lampe de chevet"
 msgid "Rubber duck"
 msgstr "Canard de bain"
 
+#: piclo/data/packs/sea.lua:4
+msgid "By the Sea"
+msgstr "Au bord de la mer"
+
+#: piclo/data/packs/sea.lua:11
+msgid "Sandcastle"
+msgstr "Château de sable"
+
+#: piclo/data/packs/sea.lua:32
+msgid "Whale"
+msgstr "Baleine"
+
+#: piclo/data/packs/sea.lua:53
+msgid "Crab"
+msgstr "Crabe"
+
+#: piclo/data/packs/sea.lua:74
+msgid "Sailboat"
+msgstr "Voilier"
+
+#: piclo/data/packs/sea.lua:95
+msgid "Lighthouse"
+msgstr "Phare"
+
+#: piclo/data/packs/sea.lua:116
+msgid "Anchor"
+msgstr "Ancre"
+
+#: piclo/data/packs/sea.lua:137
+msgid "Seahorse"
+msgstr "Hippocampe"
+
+#: piclo/data/packs/sea.lua:158
+msgid "Lifebuoy"
+msgstr "Bouée"
+
 #: piclo/data/packs/starter.lua:7
 msgid "First Steps"
 msgstr "Premiers pas"
@@ -111,6 +219,78 @@ msgstr "Premier coup d'aile"
 #: piclo/data/packs/starter.lua:53
 msgid "Flight"
 msgstr "Envol"
+
+#: piclo/data/packs/tales.lua:4
+msgid "Once Upon a Time"
+msgstr "Il était une fois"
+
+#: piclo/data/packs/tales.lua:11
+msgid "Frog prince"
+msgstr "Prince grenouille"
+
+#: piclo/data/packs/tales.lua:32
+msgid "Wizard's hat"
+msgstr "Chapeau de sorcier"
+
+#: piclo/data/packs/tales.lua:53
+msgid "Castle"
+msgstr "Château"
+
+#: piclo/data/packs/tales.lua:74
+msgid "Crown"
+msgstr "Couronne"
+
+#: piclo/data/packs/tales.lua:95
+msgid "Magic lamp"
+msgstr "Lampe magique"
+
+#: piclo/data/packs/tales.lua:116
+msgid "Glass slipper"
+msgstr "Pantoufle de verre"
+
+#: piclo/data/packs/tales.lua:137
+msgid "Dragon"
+msgstr "Dragon"
+
+#: piclo/data/packs/tales.lua:158
+msgid "Unicorn"
+msgstr "Licorne"
+
+#: piclo/data/packs/winter.lua:4
+msgid "Winter Wonderland"
+msgstr "Féerie d'hiver"
+
+#: piclo/data/packs/winter.lua:11
+msgid "Bobble hat"
+msgstr "Bonnet à pompon"
+
+#: piclo/data/packs/winter.lua:27
+msgid "Igloo"
+msgstr "Igloo"
+
+#: piclo/data/packs/winter.lua:43
+msgid "Mitten"
+msgstr "Moufle"
+
+#: piclo/data/packs/winter.lua:59
+msgid "Penguin"
+msgstr "Manchot"
+
+#: piclo/data/packs/winter.lua:75
+msgid "Snowman"
+msgstr "Bonhomme de neige"
+
+#: piclo/data/packs/winter.lua:91
+msgid "Ice skate"
+msgstr "Patin à glace"
+
+#: piclo/data/packs/winter.lua:107
+msgid "Christmas tree"
+msgstr "Sapin de Noël"
+
+#: piclo/data/packs/winter.lua:123
+msgid "Reindeer"
+msgstr "Renne"
 
 #: piclo/data/packs/woods.lua:4
 msgid "In the Woods"
@@ -147,6 +327,42 @@ msgstr "Champignon"
 #: piclo/data/packs/woods.lua:158
 msgid "Campfire"
 msgstr "Feu de camp"
+
+#: piclo/data/packs/world.lua:4
+msgid "Around the World"
+msgstr "Tour du monde"
+
+#: piclo/data/packs/world.lua:11
+msgid "Christ the Redeemer"
+msgstr "Christ Rédempteur"
+
+#: piclo/data/packs/world.lua:32
+msgid "Pyramids"
+msgstr "Pyramides"
+
+#: piclo/data/packs/world.lua:53
+msgid "Colosseum"
+msgstr "Colisée"
+
+#: piclo/data/packs/world.lua:74
+msgid "Moai"
+msgstr "Moaï"
+
+#: piclo/data/packs/world.lua:95
+msgid "Torii gate"
+msgstr "Torii"
+
+#: piclo/data/packs/world.lua:116
+msgid "Taj Mahal"
+msgstr "Taj Mahal"
+
+#: piclo/data/packs/world.lua:137
+msgid "Eiffel Tower"
+msgstr "Tour Eiffel"
+
+#: piclo/data/packs/world.lua:158
+msgid "Statue of Liberty"
+msgstr "Statue de la Liberté"
 
 #: piclo/data/practice.lua:28
 msgid ""
@@ -249,37 +465,37 @@ msgstr ""
 "Grille résolue ! Ce n'est pas plus compliqué que ça. Les grilles sont "
 "petites au début, puis s'agrandissent au fil des séries."
 
-#: piclo/ui/components/sheet.lua:34
+#: piclo/ui/components/sheet.lua:35
 msgid "Cancel"
 msgstr "Annuler"
 
-#: piclo/ui/screens/game.lua:194
+#: piclo/ui/screens/game.lua:205
 msgid "That square stays empty"
 msgstr "Cette case doit rester vide"
 
-#: piclo/ui/screens/game.lua:214
+#: piclo/ui/screens/game.lua:225
 msgid "Nothing left to hint"
 msgstr "Plus aucun indice"
 
-#: piclo/ui/screens/game.lua:216
+#: piclo/ui/screens/game.lua:227
 msgid "Fix the marked square first"
 msgstr "Corrigez d'abord la case signalée"
 
-#: piclo/ui/screens/game.lua:224
+#: piclo/ui/screens/game.lua:235
 msgid "No mistakes so far"
 msgstr "Aucune erreur pour l'instant"
 
-#: piclo/ui/screens/game.lua:226
+#: piclo/ui/screens/game.lua:237
 msgid "1 square is wrong"
 msgid_plural "%1 squares are wrong"
 msgstr[0] "%1 case incorrecte"
 msgstr[1] "%1 cases incorrectes"
 
-#: piclo/ui/screens/game.lua:256
+#: piclo/ui/screens/game.lua:267
 msgid "%1 min"
 msgstr "%1 min"
 
-#: piclo/ui/screens/game.lua:257
+#: piclo/ui/screens/game.lua:268
 msgid "%1 h %2 min"
 msgstr "%1 h %2 min"
 
@@ -320,17 +536,17 @@ msgstr "Temps de jeu : %1"
 msgid "Restart puzzle"
 msgstr "Recommencer la grille"
 
-#: piclo/ui/screens/game_menu.lua:55 piclo/ui/screens/help.lua:55
-#: piclo/ui/screens/home.lua:55
+#: piclo/ui/screens/game_menu.lua:55 piclo/ui/screens/help.lua:53
+#: piclo/ui/screens/home.lua:57
 msgid "How to play"
 msgstr "Comment jouer"
 
-#: piclo/ui/screens/game_menu.lua:59 piclo/ui/screens/home.lua:56
-#: piclo/ui/screens/settings.lua:62
+#: piclo/ui/screens/game_menu.lua:59 piclo/ui/screens/home.lua:58
+#: piclo/ui/screens/settings.lua:67
 msgid "Settings"
 msgstr "Paramètres"
 
-#: piclo/ui/screens/help.lua:33
+#: piclo/ui/screens/help.lua:31
 msgid ""
 "Fill in squares to reveal a hidden picture. The numbers next to each row and "
 "above each column tell you which squares to fill."
@@ -339,11 +555,11 @@ msgstr ""
 "nombres à côté de chaque ligne et au-dessus de chaque colonne vous indiquent "
 "lesquelles."
 
-#: piclo/ui/screens/help.lua:34
+#: piclo/ui/screens/help.lua:32
 msgid "Reading the numbers"
 msgstr "Lire les nombres"
 
-#: piclo/ui/screens/help.lua:35
+#: piclo/ui/screens/help.lua:33
 msgid ""
 "Each number is a run of filled squares, in order from left to right or top "
 "to bottom. Runs are separated by at least one empty square. The row below "
@@ -354,11 +570,11 @@ msgstr ""
 "une case vide. La ligne ci-dessous indique 3 1 : un bloc de trois cases, un "
 "espace, puis une case seule."
 
-#: piclo/ui/screens/help.lua:37
+#: piclo/ui/screens/help.lua:35
 msgid "Marking squares"
 msgstr "Marquer les cases"
 
-#: piclo/ui/screens/help.lua:38
+#: piclo/ui/screens/help.lua:36
 msgid ""
 "Choose Fill or Cross in the toolbar, then tap a square. Tap it again to "
 "clear it. Hold a square to use the other tool. Drag along a row or column to "
@@ -370,46 +586,47 @@ msgstr ""
 "colonne pour marquer plusieurs cases d'un coup. Les boutons de changement de "
 "page permettent de passer d'un outil à l'autre."
 
-#: piclo/ui/screens/help.lua:39 piclo/ui/screens/settings.lua:38
+#: piclo/ui/screens/help.lua:37 piclo/ui/screens/settings.lua:43
 msgid "Cross"
 msgstr "Croix"
 
-#: piclo/ui/screens/help.lua:39
+#: piclo/ui/screens/help.lua:37
 msgid "Fill"
 msgstr "Noircir"
 
-#: piclo/ui/screens/help.lua:42
+#: piclo/ui/screens/help.lua:40
 msgid "Getting stuck"
 msgstr "En cas de blocage"
 
-#: piclo/ui/screens/help.lua:43
+#: piclo/ui/screens/help.lua:41
 msgid ""
 "The bulb in the toolbar fills in the next line that can be worked out and "
-"highlights its numbers. Undo takes the step back. In Settings you can also "
-"have mistakes checked, on request (with the magnifier) or as you play."
+"highlights its numbers. Undo takes the step back. The magnifier marks "
+"squares that are wrong. In Settings you can have mistakes checked as you "
+"play instead, or not at all."
 msgstr ""
 "L'ampoule de la barre d'outils complète la prochaine ligne ou colonne que "
 "l'on peut déduire, et met ses nombres en évidence. Annuler revient sur cette "
-"étape. Dans les Paramètres, vous pouvez aussi activer le contrôle des "
-"erreurs : sur demande (avec la loupe) ou en continu pendant la partie."
+"étape. La loupe signale les cases erronées. Dans les Paramètres, vous pouvez "
+"aussi faire contrôler les erreurs au fil du jeu, ou pas du tout."
 
-#: piclo/ui/screens/help.lua:44
+#: piclo/ui/screens/help.lua:42
 msgid "Check"
 msgstr "Vérifier"
 
-#: piclo/ui/screens/help.lua:44
+#: piclo/ui/screens/help.lua:42
 msgid "Hint"
 msgstr "Indice"
 
-#: piclo/ui/screens/help.lua:44
+#: piclo/ui/screens/help.lua:42
 msgid "Undo"
 msgstr "Annuler"
 
-#: piclo/ui/screens/help.lua:45
+#: piclo/ui/screens/help.lua:43
 msgid "Finishing"
 msgstr "Terminer une grille"
 
-#: piclo/ui/screens/help.lua:46
+#: piclo/ui/screens/help.lua:44
 msgid ""
 "A number turns gray once its run is complete. Gray means the count fits, not "
 "that the run is in the right place. When every filled square is right, the "
@@ -422,236 +639,234 @@ msgstr ""
 "collection. En résolvant des grilles d'une série, vous débloquez la série "
 "suivante."
 
-#: piclo/ui/screens/help.lua:57
+#: piclo/ui/screens/help.lua:55
 msgid "Try a practice puzzle"
 msgstr "Faire un exercice"
 
-#: piclo/ui/screens/help.lua:61
+#: piclo/ui/screens/help.lua:59
 msgctxt "Piclo"
 msgid "Got it"
 msgstr "J'ai compris"
 
-#: piclo/ui/screens/help.lua:175 piclo/ui/screens/pack.lua:109
-#: piclo/ui/screens/packs.lua:115 piclo/ui/screens/settings.lua:203
-msgid "%1 / %2"
-msgstr "%1 / %2"
-
-#: piclo/ui/screens/home.lua:48
+#: piclo/ui/screens/home.lua:49
 msgctxt "Piclo"
 msgid "Continue"
 msgstr "Continuer"
 
-#: piclo/ui/screens/home.lua:48
+#: piclo/ui/screens/home.lua:49
 msgid "Play"
 msgstr "Jouer"
 
-#: piclo/ui/screens/home.lua:48
+#: piclo/ui/screens/home.lua:49
 msgid "Start"
 msgstr "Commencer"
 
-#: piclo/ui/screens/home.lua:54 piclo/ui/screens/packs.lua:41
+#: piclo/ui/screens/home.lua:56 piclo/ui/screens/packs.lua:40
 msgid "Packs"
 msgstr "Séries"
 
-#: piclo/ui/screens/home.lua:58
+#: piclo/ui/screens/home.lua:60
 msgid "Close"
 msgstr "Fermer"
 
-#: piclo/ui/screens/home.lua:86 piclo/ui/screens/packs.lua:23
+#: piclo/ui/screens/home.lua:81 piclo/ui/screens/packs.lua:22
 msgid "%1×%2"
 msgstr "%1×%2"
 
-#: piclo/ui/screens/home.lua:119
+#: piclo/ui/screens/home.lua:121
 msgid "Every picture found"
 msgstr "Toutes les images trouvées"
 
-#: piclo/ui/screens/home.lua:119
+#: piclo/ui/screens/home.lua:121
 msgid "Play them again from Packs"
 msgstr "Rejouez-les depuis « Séries »"
 
-#: piclo/ui/screens/home.lua:125
+#: piclo/ui/screens/home.lua:127
 msgid "1 picture to discover"
 msgid_plural "%1 pictures to discover"
 msgstr[0] "%1 image à découvrir"
 msgstr[1] "%1 images à découvrir"
 
-#: piclo/ui/screens/home.lua:131
+#: piclo/ui/screens/home.lua:133
 msgid "%1 · %2 played"
 msgstr "%1 · %2 de jeu"
 
-#: piclo/ui/screens/home.lua:133
+#: piclo/ui/screens/home.lua:135
 msgid "%1 · New"
 msgstr "%1 · Nouvelle"
 
-#: piclo/ui/screens/home.lua:183 piclo/ui/screens/packs.lua:96
+#: piclo/ui/screens/home.lua:185 piclo/ui/screens/packs.lua:92
 msgid "%1 of %2 solved"
 msgstr "Résolues : %1 sur %2"
 
-#: piclo/ui/screens/pack.lua:103
+#: piclo/ui/screens/pack.lua:100
 msgid "???"
 msgstr "???"
 
-#: piclo/ui/screens/packs.lua:34
+#: piclo/ui/screens/packs.lua:33
 msgid "%1 to %2"
 msgstr "%1 à %2"
 
-#: piclo/ui/screens/packs.lua:69
+#: piclo/ui/screens/packs.lua:65
 msgid "Solve 1 in %2 to unlock"
 msgid_plural "Solve %1 in %2 to unlock"
 msgstr[0] "Résolvez %1 grille de « %2 » pour débloquer"
 msgstr[1] "Résolvez %1 grilles de « %2 » pour débloquer"
 
-#: piclo/ui/screens/packs.lua:71
+#: piclo/ui/screens/packs.lua:67
 msgid "%1 · All %2 solved"
 msgstr "%1 · %2 grilles, toutes résolues"
 
-#: piclo/ui/screens/packs.lua:73
+#: piclo/ui/screens/packs.lua:69
 msgid "%1 · %2 of %3 solved"
 msgstr "%1 · Résolues : %2 sur %3"
 
-#: piclo/ui/screens/reveal.lua:38
+#: piclo/ui/screens/paged.lua:45
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+#: piclo/ui/screens/reveal.lua:44
 msgid "Revealed"
 msgstr "Dévoilée"
 
-#: piclo/ui/screens/reveal.lua:41 piclo/ui/screens/reveal.lua:47
+#: piclo/ui/screens/reveal.lua:47 piclo/ui/screens/reveal.lua:53
 msgid "Best %1"
 msgstr "Record : %1"
 
-#: piclo/ui/screens/reveal.lua:43
+#: piclo/ui/screens/reveal.lua:49
 msgid "Solved in %1"
 msgstr "Résolue en %1"
 
-#: piclo/ui/screens/reveal.lua:45
+#: piclo/ui/screens/reveal.lua:51
 msgid "New best"
 msgstr "Nouveau record"
 
-#: piclo/ui/screens/reveal.lua:63
+#: piclo/ui/screens/reveal.lua:62
 msgid "Play again"
 msgstr "Rejouer"
 
-#: piclo/ui/screens/reveal.lua:65 piclo/ui/screens/reveal.lua:71
-#: piclo/ui/screens/reveal.lua:75
+#: piclo/ui/screens/reveal.lua:64
 msgid "Back to collection"
 msgstr "Retour à la collection"
 
-#: piclo/ui/screens/reveal.lua:69
+#: piclo/ui/screens/reveal.lua:72
 msgid "Next pack"
 msgstr "Série suivante"
 
-#: piclo/ui/screens/reveal.lua:94
+#: piclo/ui/screens/reveal.lua:107
 msgid "%1 of %2 in %3"
 msgstr "%3 : %1 sur %2"
 
-#: piclo/ui/screens/reveal.lua:128
+#: piclo/ui/screens/reveal.lua:134
 msgid "New pack unlocked: %1"
 msgstr "Nouvelle série débloquée : %1"
 
-#: piclo/ui/screens/reveal.lua:133
+#: piclo/ui/screens/reveal.lua:139
 msgid "New pack unlocked:"
 msgstr "Nouvelle série débloquée :"
 
-#: piclo/ui/screens/settings.lua:32
+#: piclo/ui/screens/settings.lua:37
 msgid "Gameplay"
 msgstr "Jeu"
 
-#: piclo/ui/screens/settings.lua:33
+#: piclo/ui/screens/settings.lua:38
 msgid "Mistake checking"
 msgstr "Contrôle des erreurs"
 
-#: piclo/ui/screens/settings.lua:34
+#: piclo/ui/screens/settings.lua:39
 msgid "Instant"
 msgstr "Immédiat"
 
-#: piclo/ui/screens/settings.lua:34
+#: piclo/ui/screens/settings.lua:39
 msgid "Off"
 msgstr "Désactivé"
 
-#: piclo/ui/screens/settings.lua:34
+#: piclo/ui/screens/settings.lua:39
 msgid "On request"
 msgstr "Sur demande"
 
-#: piclo/ui/screens/settings.lua:35
+#: piclo/ui/screens/settings.lua:40
 msgid "Highlight completed clues"
 msgstr "Griser les nombres terminés"
 
-#: piclo/ui/screens/settings.lua:36
+#: piclo/ui/screens/settings.lua:41
 msgid "Finished numbers turn gray"
 msgstr "Dès que leur bloc est complet"
 
-#: piclo/ui/screens/settings.lua:37
+#: piclo/ui/screens/settings.lua:42
 msgid "Hold a square to"
 msgstr "Appui long sur une case"
 
-#: piclo/ui/screens/settings.lua:38
+#: piclo/ui/screens/settings.lua:43
 msgid "Use other tool"
 msgstr "Autre outil"
 
-#: piclo/ui/screens/settings.lua:40
+#: piclo/ui/screens/settings.lua:45
 msgid "Display"
 msgstr "Affichage"
 
-#: piclo/ui/screens/settings.lua:41
+#: piclo/ui/screens/settings.lua:46
 msgid "Show timer in header"
 msgstr "Afficher le temps de jeu"
 
-#: piclo/ui/screens/settings.lua:42
+#: piclo/ui/screens/settings.lua:47
 msgid "Updates once a minute"
 msgstr "Mis à jour toutes les minutes"
 
-#: piclo/ui/screens/settings.lua:43
+#: piclo/ui/screens/settings.lua:48
 msgid "Clear ghosting every"
 msgstr "Effacer la rémanence tous les"
 
-#: piclo/ui/screens/settings.lua:44
+#: piclo/ui/screens/settings.lua:49
 msgid "Never"
 msgstr "Jamais"
 
-#: piclo/ui/screens/settings.lua:45
+#: piclo/ui/screens/settings.lua:50
 msgid "Moves between flashes"
 msgstr "Nombre de coups entre deux flashs"
 
-#: piclo/ui/screens/settings.lua:46
+#: piclo/ui/screens/settings.lua:51
 msgid "Toolbar in landscape"
 msgstr "Barre d'outils en mode paysage"
 
-#: piclo/ui/screens/settings.lua:47
+#: piclo/ui/screens/settings.lua:52
 msgid "Left"
 msgstr "À gauche"
 
-#: piclo/ui/screens/settings.lua:47
+#: piclo/ui/screens/settings.lua:52
 msgid "Right"
 msgstr "À droite"
 
-#: piclo/ui/screens/settings.lua:49
+#: piclo/ui/screens/settings.lua:54
 msgid "Data"
 msgstr "Données"
 
-#: piclo/ui/screens/settings.lua:50
+#: piclo/ui/screens/settings.lua:55
 msgctxt "Piclo"
 msgid "Reset all progress"
 msgstr "Réinitialiser toute la progression"
 
-#: piclo/ui/screens/settings.lua:51
+#: piclo/ui/screens/settings.lua:56
 msgid "Clears every board, time and solved picture"
 msgstr "Efface les parties, les temps et les grilles résolues"
 
-#: piclo/ui/screens/settings.lua:63
+#: piclo/ui/screens/settings.lua:68
 msgid "Piclo %1"
 msgstr "Piclo %1"
 
-#: piclo/ui/screens/settings.lua:86
+#: piclo/ui/screens/settings.lua:94
 msgid "Made by %1"
 msgstr "Créé par %1"
 
-#: piclo/ui/screens/settings.lua:98
+#: piclo/ui/screens/settings.lua:100
 msgid "All progress cleared"
 msgstr "Progression réinitialisée"
 
-#: piclo/ui/screens/settings.lua:253
+#: piclo/ui/screens/settings.lua:250
 msgid "Reset all progress?"
 msgstr "Réinitialiser toute la progression ?"
 
-#: piclo/ui/screens/settings.lua:254
+#: piclo/ui/screens/settings.lua:251
 msgid ""
 "Every board, time and solved picture will be cleared, and packs lock again. "
 "Settings stay. This can't be undone."
@@ -660,6 +875,6 @@ msgstr ""
 "effacés, et les séries seront de nouveau verrouillées. Vos paramètres sont "
 "conservés. Cette action est irréversible."
 
-#: piclo/ui/screens/settings.lua:255
+#: piclo/ui/screens/settings.lua:252
 msgid "Reset"
 msgstr "Réinitialiser"

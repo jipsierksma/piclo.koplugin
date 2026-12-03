@@ -11,8 +11,8 @@ Input:
   page keys       switch between Fill and Cross
 
 Short messages ("No mistakes so far", or why instant checking stopped a
-fill) show in the header until the next move, rather than popping up. The optional timer in the header moves
-on once a minute.
+fill) show in the header until the next move, rather than popping up. The
+optional timer in the header moves on once a minute.
 
 A practice board (from How to play) has a guide under the grid instead of
 a menu and a timer: it highlights the clues of the lines its step is about,
@@ -109,9 +109,9 @@ function GameScreen:layout(dimen)
     self.toolbar:layout(placement.toolbar, placement.landscape, placement.rail_side)
     if self.panel then
         self.panel:setRect(placement.note or { x = 0, y = dimen.h, w = dimen.w, h = 0 })
-        local text, done, lines = self:guideState()
-        self.board:setGuide(lines)
-        self.panel:setText(text, done)
+        local guide = self:advanceGuide()
+        self.board:setGuide(guide.lines)
+        self.panel:setText(guide.text, guide.done)
     end
 end
 
@@ -124,28 +124,35 @@ end
 
 -- Practice ----------------------------------------------------------------
 
--- The guide's text, whether it is the closing one, the lines to highlight
--- and whether the board has a mistake, for the board as it is now.
-function GameScreen:guideState()
+--[[
+Moves the coach to the step the board shows and returns what the guide says
+now: { text, done (the closing text), lines (to highlight), mistake (the board
+has one) }.
+]]
+function GameScreen:advanceGuide()
     local coach, cells = self.coach, self.game.board.cells
-    if self.game.solved then return coach:doneText(), true, nil, false end
+    if self.game.solved then return { text = coach:doneText(), done = true } end
     coach:update(cells)
-    if coach:hasMistake(cells) then return Coach.mistakeText(), false, coach:lines(), true end
-    return coach:text(), false, coach:lines(), false
+    if coach:hasMistake(cells) then
+        return { text = Coach.mistakeText(), lines = coach:lines(), mistake = true }
+    end
+    return { text = coach:text(), lines = coach:lines() }
 end
 
 --- After a move on a practice board: the next step's text and lines, and any mistake marked.
 function GameScreen:guide()
-    local text, done, lines, mistake = self:guideState()
-    local report = self.board:setGuide(lines)
-    if mistake then
-        for __, i in ipairs(self.game:check().cells) do report.cells[#report.cells + 1] = i end
+    local guide = self:advanceGuide()
+    local report = self.board:setGuide(guide.lines)
+    if guide.mistake then
+        -- A practice board marks mistakes as they happen, with the Check action's marks.
+        local marked = self.game:check()
+        for __, i in ipairs(marked.cells) do report.cells[#report.cells + 1] = i end
     end
     local rects = self.board:changeRects(report)
     local panel = self.panel
-    local changed = text ~= panel.text
+    local changed = guide.text ~= panel.text
     if changed then
-        panel:setText(text, done)
+        panel:setText(guide.text, guide.done)
         rects[#rects + 1] = panel.rect
     end
     Refresh.regions(self.window, "ui", rects, function(bb)
@@ -157,37 +164,41 @@ end
 -- Changes ---------------------------------------------------------------
 
 --[[
-Repaints what a change report touched, plus `extra` cells ({r, c} pairs, e.g.
-a highlighted hold start that the stroke didn't change), the history buttons
-when they changed, and the header when a message gives way to the title.
+Repaints what a change report (optional) touched, the history buttons when
+they changed, and the header when a message gives way to the title. held
+(optional, {r, c}): the cell a hold highlighted, which the stroke may not have
+changed.
 ]]
-function GameScreen:repaint(report, extra)
-    local rects, cells = {}, extra or {}
-    if report then rects = self.board:changeRects(report) end
-    for __, rc in ipairs(cells) do rects[#rects + 1] = self.board:cellBox(rc[1], rc[2]) end
+function GameScreen:repaint(report, held)
+    local rects = report and self.board:changeRects(report) or {}
+    if held then rects[#rects + 1] = self.board:cellBox(held[1], held[2]) end
     local buttons = self.toolbar:sync()
     for __, b in ipairs(buttons) do rects[#rects + 1] = b.rect end
-    local header = self.notice
-    if header then
-        self.notice = nil
+    local message_ended = self.showing_message
+    if message_ended then
+        self.showing_message = false
         self.header:setAside(self:timerText())
         rects[#rects + 1] = self.header.rect
     end
     if #rects == 0 then return end
     Refresh.cells(self.window, rects, function(bb)
         if report then self.board:paintChanges(bb, report) end
-        for __, rc in ipairs(cells) do self.board:paintCell(bb, rc[1], rc[2]) end
+        if held then self.board:paintCell(bb, held[1], held[2]) end
         for __, b in ipairs(buttons) do b:paint(bb) end
-        if header then self.header:paint(bb) end
+        if message_ended then self.header:paint(bb) end
     end)
 end
 
---- Repaints a move's changes, saves, and moves on to the reveal when solved.
-function GameScreen:apply(report, extra)
-    if not report and not extra then return end
-    self:repaint(report, extra)
+--- Repaints a move's changes (nil: nothing changed) and acts on them.
+function GameScreen:apply(report)
     if not report then return end
-    self.app:onMove(self.game, report)
+    self:repaint(report)
+    self:afterMove(report)
+end
+
+--- A move is on screen: saves it, then moves on to the reveal when solved.
+function GameScreen:afterMove(report)
+    self.app:onMove()
     self.edits = self.edits + 1
     if self.panel and not report.solved then self:guide() end
     -- Instant checking stopped a fill: say why, or it feels like a dropped touch.
@@ -204,7 +215,7 @@ Shows a short message on the right of the header, in the timer's place and
 style, until the next move; the title stays.
 ]]
 function GameScreen:say(text)
-    self.notice = true
+    self.showing_message = true
     self.header:setAside(text)
     Refresh.regions(self.window, "ui", { self.header.rect }, function(bb) self.header:paint(bb) end)
 end
@@ -267,7 +278,7 @@ end
 function GameScreen:onTick()
     if self.game.solved then return end
     -- A message is showing in the timer's place; the next move brings it back.
-    if self.notice then return self:scheduleTick() end
+    if self.showing_message then return self:scheduleTick() end
     local text = self:timerText()
     if text ~= self.header.aside then
         local window = self.window
@@ -339,7 +350,8 @@ function GameScreen:onHoldRelease(ges)
     if not start or self.game.solved then return end
     local r, c = self.board:hitClamped(ges.pos.x, ges.pos.y)
     local report = self.game:stroke(self:holdTool(), start[1], start[2], r, c)
-    self:apply(report, { start })
+    self:repaint(report, start)
+    if report then self:afterMove(report) end
 end
 
 function GameScreen:onPan(ges)

@@ -9,7 +9,8 @@ grid too (see board_placement.lua).
 Grid boundary k (0..n) sits at pixel grid_x + k * cell. Its line is centered
 on that pixel: hairline inside 5-blocks, regular every 5 cells, strong at
 the outer border. Only lines of 10 cells or more are split into blocks of 5:
-on a 7x7 a block line after 5 would just look lopsided. Cell contents sit
+on a 7x7 a block line after 5 would just look lopsided. A board can also go
+without block lines altogether (spec.blocks = false). Cell contents sit
 strictly between the lines.
 ]]
 
@@ -21,9 +22,9 @@ function Geometry.blockLine(k, n)
     return n >= 10 and k > 0 and k < n and k % 5 == 0
 end
 
-local function lineWeight(lines, k, n)
+local function lineWeight(lines, k, n, blocks)
     if k == 0 or k == n then return lines.strong end
-    if Geometry.blockLine(k, n) then return lines.regular end
+    if blocks and Geometry.blockLine(k, n) then return lines.regular end
     return lines.hair
 end
 
@@ -84,6 +85,7 @@ function Geometry.fit(spec)
                 cols = spec.cols,
                 rows = spec.rows,
                 lines = spec.lines,
+                blocks = spec.blocks ~= false,
                 outer = outer,
                 gap = spec.gap,
                 measure = m,
@@ -103,8 +105,8 @@ end
 function Geometry:boundaryX(k) return self.grid_x + k * self.cell end
 function Geometry:boundaryY(k) return self.grid_y + k * self.cell end
 
-function Geometry:colLineWeight(k) return lineWeight(self.lines, k, self.cols) end
-function Geometry:rowLineWeight(k) return lineWeight(self.lines, k, self.rows) end
+function Geometry:colLineWeight(k) return lineWeight(self.lines, k, self.cols, self.blocks) end
+function Geometry:rowLineWeight(k) return lineWeight(self.lines, k, self.rows, self.blocks) end
 
 --- Rect of the vertical grid line at boundary k (spans the outer border).
 function Geometry:vLine(k)

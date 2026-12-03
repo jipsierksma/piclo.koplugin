@@ -10,6 +10,7 @@ them.
 
 local Icons = require("piclo/ui/icons")
 local Label = require("piclo/ui/components/label")
+local Rect = require("piclo/ui/rect")
 local Theme = require("piclo/ui/theme")
 
 local Segmented = {}
@@ -74,16 +75,13 @@ function Segmented:setRect(x, y, w, h)
 end
 
 function Segmented:contains(x, y)
-    local r = self.rect
-    return x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h
+    return Rect.contains(self.rect, x, y)
 end
 
 --- Index of the segment under a point, or nil.
 function Segmented:segmentAt(x, y)
     for k, s in ipairs(self.segs) do
-        if x >= s.x and x < s.x + s.w and y >= s.y and y < s.y + s.h then
-            return k
-        end
+        if Rect.contains(s, x, y) then return k end
     end
 end
 

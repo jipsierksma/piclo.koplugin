@@ -4,8 +4,9 @@ progress and the game in play. Screens call it to move around; the window
 passes lifecycle events (suspend, close) up to it.
 
 Its methods come in three parts: this file (data, settings, lifecycle),
-piclo/app/routes.lua (the screen stack and moving around) and
-piclo/app/play.lua (the game in play and saving it).
+piclo/app/routes.lua (moving around) and piclo/app/play.lua (the game in play
+and saving it). Routes calls Play; Play knows nothing about screens. The
+screen stack itself is a piclo/app/navigator.lua, in self.nav.
 ]]
 
 local UIManager = require("ui/uimanager")
@@ -14,7 +15,10 @@ local Coach = require("piclo/coach")
 local Collection = require("piclo/collection")
 local Icons = require("piclo/ui/icons")
 local L10n = require("piclo/l10n")
+local Navigator = require("piclo/app/navigator")
 local Progress = require("piclo/storage/progress")
+local Puzzle = require("piclo/model/puzzle")
+local logger = require("logger")
 local _ = require("gettext")
 
 local App = {}
@@ -34,7 +38,7 @@ function App.new(opts)
         path = opts.path,
         version = opts.version,
         _progress = opts.progress,
-        stack = {},
+        nav = Navigator.new(),
     }, App)
     self.flush_task = function()
         self.flush_pending = false
@@ -56,6 +60,27 @@ function App:lessons()
         self._lessons = Coach.load(self.path .. "/piclo/data/practice.lua")
     end
     return self._lessons
+end
+
+--[[
+The secret puzzle (piclo/data/secret.lua), or nil if it can't be read. It
+belongs to no pack: secret = true, and no pack_id.
+]]
+function App:secretPuzzle()
+    if self._secret == nil then
+        local data, err = Catalog.loadSandboxed(self.path .. "/piclo/data/secret.lua")
+        local p
+        if data then p, err = Puzzle.new(data) end
+        if p then
+            p.secret, p.number = true, 1
+            -- 13x16 splits into uneven blocks of 5 (5+5+3, 5+5+5+1): no block lines.
+            p.blocks = false
+        else
+            logger.warn("piclo: secret puzzle not loaded:", err)
+        end
+        self._secret = p or false
+    end
+    return self._secret or nil
 end
 
 function App:progress()
@@ -95,9 +120,8 @@ function App:onClosed()
         self.close_task = nil
     end
     self:stopGame()
-    self.held_game = nil
     self:flush()
-    self.stack = {}
+    self.nav:reset()
     self.host = nil
     Icons.free()
 end
@@ -109,7 +133,7 @@ end
 
 -- The timer only runs while the board is actually in front of the player.
 function App:playing()
-    local route = self.stack[#self.stack]
+    local route = self.nav:top()
     return self.game ~= nil and route ~= nil and route.name == "game"
 end
 

@@ -91,6 +91,7 @@ local function fit(puzzle, area)
         row_clues = puzzle.row_clues, col_clues = puzzle.col_clues,
         rect = area,
         lines = Theme.line,
+        blocks = puzzle.blocks ~= false,
         gap = Theme.space.s,
         measure = function(cell) return slotsFor(cell, ref) end,
         max_cell = Theme.max_cell,
@@ -146,13 +147,15 @@ end
 Returns the frame (see above) plus geom, for a puzzle on a W x H screen.
 opts (optional):
   rail_side    as for frame
-  unlock_room  leave room for the reveal's unlock line too (portrait only)
+  unlock_room  leave room for the reveal's unlock line too, when the buttons
+               go under the board
   note_h       a practice board: leave this much room under the grid for the
                guide's text; placement.note is then its rect, area-wide
 In portrait the board always leaves room under it for the reveal's buttons,
 so the picture can land exactly on the grid. Most boards have that room
 anyway; a large-celled one (a 7x7 on a tall screen) moves up or shrinks a
-little.
+little. A wide board in landscape does the same: it leaves no side column
+for those buttons.
 geom is nil (and a warning logged) when the board doesn't fit.
 ]]
 function Placement.compute(puzzle, W, H, opts)
@@ -164,7 +167,7 @@ function Placement.compute(puzzle, W, H, opts)
     if opts.note_h then
         -- Down to the toolbar in portrait, the screen's edge in landscape.
         need = opts.note_h + 2 * Theme.space.l + (landscape and 0 or Theme.toolbar_h)
-    elseif not landscape then
+    elseif not landscape or puzzle.w > puzzle.h then
         need = Placement.revealRoom(opts.unlock_room and 1 or 0)
     end
     if geom and need and roomBelow(geom, H) < need then

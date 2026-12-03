@@ -10,17 +10,16 @@ Right after a solve (opts.marked) the new picture gets a heavy frame and the
 screen opens on its page; the next puzzle is a tap on its tile.
 ]]
 
-local T = require("ffi/util").template
-local UIManager = require("ui/uimanager")
 local _ = require("gettext")
 local HeaderBar = require("piclo/ui/components/header_bar")
-local Label = require("piclo/ui/components/label")
 local Layout = require("piclo/ui/layout")
+local Paged = require("piclo/ui/screens/paged")
 local Picture = require("piclo/ui/picture")
+local Rect = require("piclo/ui/rect")
 local Refresh = require("piclo/ui/refresh")
 local Theme = require("piclo/ui/theme")
 
-local PackScreen = {}
+local PackScreen = setmetatable({ remembers_page = true }, { __index = Paged })
 PackScreen.__index = PackScreen
 
 --- opts: app, pack, page (1-based, optional), marked (puzzle id)
@@ -34,20 +33,16 @@ end
 
 function PackScreen:free()
     self.header:freeText()
-    Label.freeAll(self.labels)
-    self.labels = {}
+    self:freeLabels()
 end
 
-function PackScreen:label(opts)
-    local l = Label.new(opts)
-    self.labels[#self.labels + 1] = l
-    return l
+function PackScreen:pageCount()
+    return self.grid.pages
 end
 
 function PackScreen:layout(dimen)
     self.dimen = dimen
-    Label.freeAll(self.labels)
-    self.labels = {}
+    self:freeLabels()
     local W, H = dimen.w, dimen.h
     self.header:layout(0, 0, W)
 
@@ -88,6 +83,8 @@ function PackScreen:layout(dimen)
         local tile = {
             puzzle = p,
             rect = rect,
+            -- A tap on the caption counts too.
+            tap_rect = { x = rect.x, y = rect.y, w = rect.w, h = rect.h + caption_h },
             caption_rect = { x = rect.x, y = rect.y + rect.h + Theme.space.xs, w = rect.w, h = caption_h },
             solved = solved,
             shown = shown,
@@ -104,12 +101,7 @@ function PackScreen:layout(dimen)
         end
         self.tiles[#self.tiles + 1] = tile
     end
-    self.pager = nil
-    if grid.pages > 1 then
-        self.pager = self:label{ text = T(_("%1 / %2"), self.page, grid.pages), size = "caption",
-            color = Theme.SECONDARY }
-        self.pager_rect = { x = 0, y = bottom - t, w = W, h = t }
-    end
+    self:layoutPager(W, bottom - t)
 end
 
 --- The page showing a puzzle id (1 when nil or not in this pack).
@@ -143,16 +135,7 @@ end
 function PackScreen:paint(bb)
     self.header:paint(bb)
     for __, tile in ipairs(self.tiles) do self:paintTile(bb, tile) end
-    if self.pager then self.pager:paintIn(bb, self.pager_rect, "center") end
-end
-
-function PackScreen:changePage(delta)
-    local page = self.page + delta
-    if page < 1 or page > self.grid.pages then return end
-    self.page = page
-    self.app:rememberPage(page)
-    self:layout(self.dimen)
-    UIManager:setDirty(self.window, "ui")
+    self:paintPager(bb)
 end
 
 function PackScreen:onTap(ges)
@@ -163,24 +146,12 @@ function PackScreen:onTap(ges)
         return btn.on_tap()
     end
     for __, tile in ipairs(self.tiles) do
-        local r = tile.rect
-        if x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h + tile.caption_rect.h then
+        if Rect.contains(tile.tap_rect, x, y) then
+            local r = tile.rect
             Refresh.press(self.window, r, function(b) b:invertRect(r.x, r.y, r.w, r.h) end)
             return self.app:openPuzzle(tile.puzzle)
         end
     end
-end
-
-function PackScreen:onSwipe(ges)
-    if ges.direction == "west" then
-        self:changePage(1)
-    elseif ges.direction == "east" then
-        self:changePage(-1)
-    end
-end
-
-function PackScreen:onPageKey(forward)
-    self:changePage(forward and 1 or -1)
 end
 
 return PackScreen

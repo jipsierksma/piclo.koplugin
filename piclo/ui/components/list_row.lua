@@ -8,6 +8,7 @@ action that doesn't open a screen), and a hairline divider underneath.
 
 local Icons = require("piclo/ui/icons")
 local Label = require("piclo/ui/components/label")
+local Rect = require("piclo/ui/rect")
 local Theme = require("piclo/ui/theme")
 
 local ListRow = {}
@@ -52,8 +53,7 @@ function ListRow:free()
 end
 
 function ListRow:contains(x, y)
-    local r = self.rect
-    return x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h
+    return Rect.contains(self.rect, x, y)
 end
 
 function ListRow:paint(bb)

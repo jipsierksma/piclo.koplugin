@@ -2,7 +2,8 @@
 Settings: grouped rows, a group title in small secondary type, then rows
 with the label (and a line of explanation where the control alone can't say
 it) on the left and the control on the right: a switch, or a segmented
-control for a few choices. A line in small type at the bottom says who made Piclo. When a
+control for a few choices. A line in small type at the bottom says who made Piclo
+(tapping it SECRET_TAPS times in a row opens the secret puzzle). When a
 control doesn't fit beside its label it moves below it. Pages turn with
 swipes and the page-turn keys when the rows don't fit one screen.
 
@@ -11,20 +12,24 @@ returning to a game shows the new behaviour straight away.
 ]]
 
 local T = require("ffi/util").template
-local UIManager = require("ui/uimanager")
 local _ = require("gettext")
 local C_ = require("piclo/l10n").pgettext
 local HeaderBar = require("piclo/ui/components/header_bar")
 local Icons = require("piclo/ui/icons")
 local Label = require("piclo/ui/components/label")
+local Paged = require("piclo/ui/screens/paged")
+local Rect = require("piclo/ui/rect")
 local Refresh = require("piclo/ui/refresh")
 local Segmented = require("piclo/ui/components/segmented")
 local Sheet = require("piclo/ui/components/sheet")
 local Switch = require("piclo/ui/components/switch")
 local Theme = require("piclo/ui/theme")
 
-local SettingsScreen = {}
+local SettingsScreen = setmetatable({}, { __index = Paged })
 SettingsScreen.__index = SettingsScreen
+
+-- Taps on the credit line, in a row, that open the secret puzzle.
+SettingsScreen.SECRET_TAPS = 5
 
 -- choices: { {value, text}, ... }; notes: a line under the label.
 local function groups()
@@ -64,9 +69,12 @@ function SettingsScreen.new(opts)
     return self
 end
 
+function SettingsScreen:pageCount()
+    return #self.pages
+end
+
 function SettingsScreen:freeLayout()
-    Label.freeAll(self.labels)
-    self.labels = {}
+    self:freeLabels()
     for __, c in ipairs(self.controls) do
         if c.free then c:free() end
     end
@@ -86,12 +94,6 @@ function SettingsScreen:layoutCredits(w)
     self.credits = Label.new{ text = T(_("Made by %1"), "Jip Sierksma"),
         size = "caption", color = Theme.SECONDARY, max_width = w }
     return self.credits.h
-end
-
-function SettingsScreen:label(opts)
-    local l = Label.new(opts)
-    self.labels[#self.labels + 1] = l
-    return l
 end
 
 function SettingsScreen:noteFor(row)
@@ -198,12 +200,7 @@ function SettingsScreen:layout(dimen)
     if #self.pages > 1 then self.pages = self:paginate(x, w, top, bottom - Theme.space.s) end
     self.credits_rect = { x = 0, y = foot, w = W, h = credits_h }
     self.page = math.max(1, math.min(self.page, #self.pages))
-    self.pager = nil
-    if #self.pages > 1 then
-        self.pager = self:label{ text = T(_("%1 / %2"), self.page, #self.pages), size = "caption",
-            color = Theme.SECONDARY }
-        self.pager_rect = { x = 0, y = bottom, w = W, h = Theme.touch }
-    end
+    self:layoutPager(W, bottom)
 end
 
 -- Moves an entry laid out at y = 0 down to y.
@@ -237,7 +234,7 @@ end
 function SettingsScreen:paint(bb)
     self.header:paint(bb)
     for __, e in ipairs(self.pages[self.page]) do self:paintEntry(bb, e) end
-    if self.pager then self.pager:paintIn(bb, self.pager_rect, "center") end
+    self:paintPager(bb)
     self.credits:paintIn(bb, self.credits_rect, "center")
 end
 
@@ -260,19 +257,25 @@ function SettingsScreen:confirmReset()
     })
 end
 
-local function inside(r, x, y)
-    return x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h
-end
-
 function SettingsScreen:onTap(ges)
     local x, y = ges.pos.x, ges.pos.y
+    -- No feedback on the way: it's a secret.
+    if self.credits_rect and Rect.contains(self.credits_rect, x, y) then
+        self.credit_taps = (self.credit_taps or 0) + 1
+        if self.credit_taps >= SettingsScreen.SECRET_TAPS then
+            self.credit_taps = 0
+            return self.app:openSecret()
+        end
+        return
+    end
+    self.credit_taps = 0
     local btn = self.header:buttonAt(x, y)
     if btn then
         Refresh.press(self.window, btn.rect, function(bb) btn:paint(bb, true) end)
         return btn.on_tap()
     end
     for __, e in ipairs(self.pages[self.page]) do
-        if e.row and inside(e.rect, x, y) then
+        if e.row and Rect.contains(e.rect, x, y) then
             local row, c = e.row, e.control
             if row.switch then
                 c:set(not c.on)
@@ -289,26 +292,6 @@ function SettingsScreen:onTap(ges)
             end
         end
     end
-end
-
-function SettingsScreen:changePage(delta)
-    local page = self.page + delta
-    if page < 1 or page > #self.pages then return end
-    self.page = page
-    self:layout(self.dimen)
-    UIManager:setDirty(self.window, "ui")
-end
-
-function SettingsScreen:onSwipe(ges)
-    if ges.direction == "west" then
-        self:changePage(1)
-    elseif ges.direction == "east" then
-        self:changePage(-1)
-    end
-end
-
-function SettingsScreen:onPageKey(forward)
-    self:changePage(forward and 1 or -1)
 end
 
 return SettingsScreen

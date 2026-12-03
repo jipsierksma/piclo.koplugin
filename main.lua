@@ -1,7 +1,8 @@
 --[[
-Piclo: registers the menu entry and a Dispatcher action (so it can
-be bound to a gesture or launched from a home-screen plugin), and hands off
-to the app controller. Everything else lives under piclo/. KOReader's
+Piclo: registers the menu entry, a Dispatcher action (so it can be bound to
+a gesture or launched from a home-screen plugin) and, when SimpleUI is
+installed, a quick action for its home screen (piclo/simpleui.lua), and
+hands off to the app controller. Everything else lives under piclo/. KOReader's
 plugin loader keeps this directory on package.path after loading
 (frontend/pluginloader.lua), so the namespaced requires resolve later.
 ]]
@@ -10,6 +11,7 @@ local Device = require("device")
 local Dispatcher = require("dispatcher")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local L10n = require("piclo/l10n")
+local SimpleUI = require("piclo/simpleui")
 local _ = require("gettext")
 
 local Piclo = WidgetContainer:extend{
@@ -40,6 +42,7 @@ function Piclo:init()
     L10n.load(self.path, _)
     self:onDispatcherRegisterActions()
     self.ui.menu:registerToMainMenu(self)
+    SimpleUI.register(self.path)
 end
 
 function Piclo:addToMainMenu(menu_items)

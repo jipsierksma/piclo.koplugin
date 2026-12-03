@@ -1,7 +1,10 @@
 --[[
-The game in play, mixed into App (piclo/app.lua): starting and saving it,
-the debounced progress writes, solving, showing the solution and the
-pause before the reveal.
+The game in play, mixed into App (piclo/app.lua): starting and letting go of
+it, recording how it ended, and the debounced progress writes.
+
+This part knows nothing about screens: piclo/app/routes.lua calls it, never
+the other way round. It records what happened and hands back what the next
+screen needs.
 ]]
 
 local UIManager = require("ui/uimanager")
@@ -9,8 +12,6 @@ local Game = require("piclo/game")
 
 local Play = {}
 
--- Seconds the finished grid stays up before the reveal.
-Play.REVEAL_DELAY = 0.8
 -- At most one progress write per this many seconds while playing.
 Play.FLUSH_DELAY = 5
 
@@ -23,14 +24,23 @@ function Play:startGame(puzzle)
         elapsed = progress:elapsed(puzzle.id),
     }
     self.game:resume()
-    progress:setLastPuzzle(puzzle.id)
+    -- Continue on the home card is for the packs' puzzles.
+    if not puzzle.secret then progress:setLastPuzzle(puzzle.id) end
+end
+
+--- Puts a fresh practice board in play; nothing about it is saved.
+function Play:startPracticeGame(puzzle)
+    self.game = Game.new{ puzzle = puzzle, practice = true }
 end
 
 function Play:saveGame()
     local game = self.game
     if not game or game.solved or game.practice then return end
-    local p = game.puzzle
-    self:progress():saveBoard(p.id, game.board.cells, p.w * p.h, game:elapsed(), game.board:isEmpty())
+    local progress, p = self:progress(), game.puzzle
+    -- A solved puzzle opens on its picture, and Play again starts over: a board
+    -- saved while replaying it could never be picked up again.
+    if progress:isSolved(p.id) then return end
+    progress:saveBoard(p.id, game.board.cells, p.w * p.h, game:elapsed(), game.board:isEmpty())
 end
 
 --- Saves and lets go of the game (leaving its screen).
@@ -42,49 +52,79 @@ function Play:stopGame()
     self:flush()
 end
 
+--[[
+Saves and pauses the game in play and lets go of it, for a board opened over
+it. Returns it (nil if there is none), to put back in self.game later.
+]]
+function Play:holdGame()
+    local game = self.game
+    if game then
+        game:pause()
+        self:flush()
+    end
+    self.game = nil
+    return game
+end
+
 --- Clears the board in play and starts its time over.
-function Play:restartGame()
-    if not self.game then return end
+function Play:clearGame()
     self.game:restart()
     self:saveGame()
     self:scheduleFlush()
-    self:render()
 end
 
 --[[
-"Show solution": records the puzzle as revealed (not solved), forgets the
-board in play and shows the picture.
+"Show solution": records the puzzle as revealed (not solved) and lets go of
+the game. Returns the data for its reveal screen.
 ]]
-function Play:showSolution()
+function Play:recordReveal()
     local game = self.game
-    if not game then return end
     game:pause()
     local progress, p = self:progress(), game.puzzle
     -- Asked before recording, like the game screen did: the board's room for
     -- an unlock line has to match the picture's.
-    local unlock_room = self:collection():wouldUnlock(p)
+    local unlock_room = not p.secret and self:collection():wouldUnlock(p)
     progress:saveBoard(p.id, nil, 0, game:elapsed(), true)
     progress:markSolved(p.id, game:elapsed(), true)
     self.game = nil
     self:flush()
-    self:replaceTop({ name = "reveal", data = {
+    return {
         mode = "solved",
         puzzle = p,
         revealed = true,
-        next_pack = self:collection():nextPackAfter(p),
+        next_pack = not p.secret and self:collection():nextPackAfter(p) or nil,
         unlocked = {},
         unlock_room = unlock_room,
-    } }, "full")
+    }
+end
+
+--- Records a solved game. Returns the data for its reveal screen.
+function Play:recordSolve(game)
+    local progress, p, collection = self:progress(), game.puzzle, self:collection()
+    local locked_before = collection:lockedPacks()
+    local unlock_room = not p.secret and collection:wouldUnlock(p)
+    progress:saveBoard(p.id, nil, 0, game:elapsed(), true)
+    local result = progress:markSolved(p.id, game:elapsed())
+    local unlocked = collection:newlyUnlocked(locked_before)
+    collection:recordUnlocks()
+    self:flush()
+    return {
+        mode = "solved",
+        puzzle = p,
+        elapsed = game:elapsed(),
+        best = progress:best(p.id),
+        result = result,
+        next_pack = not p.secret and collection:nextPackAfter(p) or nil,
+        unlock_room = unlock_room,
+        unlocked = unlocked,
+    }
 end
 
 --- Forgets all puzzle progress (settings stay) and drops the game in play.
-function Play:resetProgress()
-    self:cancelReveal()
-    self.game, self.held_game = nil, nil
+function Play:forgetProgress()
+    self.game = nil
     self:progress():resetAll()
     self:flush()
-    self.stack = { { name = "home" }, { name = "settings", cleared = true } }
-    self:render()
 end
 
 function Play:scheduleFlush()
@@ -106,42 +146,6 @@ end
 function Play:onMove()
     self:saveGame()
     self:scheduleFlush()
-end
-
--- Records the solve, then shows the reveal after a short pause.
-function Play:onSolved(game)
-    local progress, p, collection = self:progress(), game.puzzle, self:collection()
-    local locked_before = collection:lockedPacks()
-    local unlock_room = collection:wouldUnlock(p)
-    progress:saveBoard(p.id, nil, 0, game:elapsed(), true)
-    local result = progress:markSolved(p.id, game:elapsed())
-    local unlocked = collection:newlyUnlocked(locked_before)
-    collection:recordUnlocks()
-    self:flush()
-    local data = {
-        mode = "solved",
-        puzzle = p,
-        elapsed = game:elapsed(),
-        best = progress:best(p.id),
-        result = result,
-        next_pack = collection:nextPackAfter(p),
-        unlock_room = unlock_room,
-        unlocked = unlocked,
-    }
-    self.reveal_task = function()
-        self.reveal_task = nil
-        if not self.host then return end
-        self.game = nil
-        self:replaceTop({ name = "reveal", data = data }, "full")
-    end
-    UIManager:scheduleIn(self.REVEAL_DELAY, self.reveal_task)
-end
-
-function Play:cancelReveal()
-    if self.reveal_task then
-        UIManager:unschedule(self.reveal_task)
-        self.reveal_task = nil
-    end
 end
 
 return Play

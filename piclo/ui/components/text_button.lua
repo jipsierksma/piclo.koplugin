@@ -8,6 +8,7 @@ button turns into an outlined pill, a quiet one into a black pill.
 ]]
 
 local Label = require("piclo/ui/components/label")
+local Rect = require("piclo/ui/rect")
 local Theme = require("piclo/ui/theme")
 
 local TextButton = {}
@@ -60,8 +61,7 @@ function TextButton:setRect(x, y, w, h)
 end
 
 function TextButton:contains(x, y)
-    local r = self.rect
-    return x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h
+    return Rect.contains(self.rect, x, y)
 end
 
 function TextButton:paint(bb, pressed)
